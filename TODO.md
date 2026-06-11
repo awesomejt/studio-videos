@@ -1,11 +1,12 @@
 # studio-videos — TODO
 
 ## Phase 0 — Bootstrap
-- [ ] Scaffold repo: pyproject (uv), Dockerfile, docker-compose.yaml (api :5003, pg :5435, test profile), ruff, .gitignore, GitHub Actions (lint + test + openapi drift)
-- [ ] Wire `studio-core` dependency (git tag pin)
-- [ ] App factory with studio_core blueprints: healthz, metrics, JSON logging
-- [ ] Alembic init + migration 0001: organizations, videos, video_assets, enums
-- [ ] studio_core factories: todos, audit_events, settings, integration_* tables (migration 0002)
+- [x] Scaffold repo: pyproject (uv), Dockerfile, compose.yaml (api :5003, pg :5435, test profile), ruff, .gitignore
+- [x] Wire `studio-core` dependency (local path pin; git tag pin when repos pushed)
+- [x] App factory with studio_core blueprints: healthz, metrics, JSON logging
+- [x] Alembic init + migration 0001: organizations, videos, video_assets, Postgres enums
+- [x] studio_core factories: todos, audit_events, settings, integration_* tables (migration 0002)
+- [ ] GitHub Actions CI (lint + test + openapi drift) — deferred, no remote yet
 
 ## Phase 1 — Core API
 - [ ] Organizations: model + seed `default` org + resolution helper

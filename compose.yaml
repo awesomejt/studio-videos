@@ -1,0 +1,71 @@
+# studio-videos compose — v2 format (no version: key)
+#
+# Dev:
+#   docker compose up --build         # api :5003, pg :5435
+#   docker compose exec -T api uv run pytest -q
+#   docker compose exec -T api uv run alembic upgrade head
+#
+# Integration tests (isolated):
+#   docker compose --profile test run --rm integration-tests
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio_videos
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d studio_videos"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  api:
+    build:
+      context: ..
+      dockerfile: studio-videos/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://studio:studio@postgres:5432/studio_videos
+      SERVICE_NAME: studio-videos
+    ports:
+      - "5003:5003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  integration-tests:
+    build:
+      context: ..
+      dockerfile: studio-videos/Dockerfile.test
+    environment:
+      API_URL: http://api:5003
+      DATABASE_URL: postgresql://studio:studio@postgres-test:5432/studio_videos_test
+    depends_on:
+      api:
+        condition: service_started
+      postgres-test:
+        condition: service_healthy
+    profiles:
+      - test
+
+  postgres-test:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio_videos_test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d studio_videos_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - test
+
+volumes:
+  pgdata:

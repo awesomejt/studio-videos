@@ -37,6 +37,17 @@ history. Read at session start (per AGENTS.md).
 - Homelab k3s deployment; Todoist is the primary external integration (local-first
   push + scheduled pull, no public webhook).
 
+## Implementation state
+
+- **2026-06-11 — Phase 0 complete.** Scaffold, app factory (healthz/metrics/JSON logging),
+  Alembic migrations 0001 (organizations/videos/video_assets + Postgres enums) and 0002
+  (studio_core tables: todos/audit_events/settings/integration). 5 bootstrap tests pass.
+  studio-core pinned by local path (`../studio-shared/python/studio-core`); switch to
+  git tag when repos are pushed.
+  `tags` column uses JSON in the ORM model (SQLite-compatible); migration uses TEXT[].
+  studio_core factory functions register tables on a module-level `db` — `create_app()`
+  must only be called once per process; test suite uses session-scoped app fixture.
+
 ## Gotchas / open questions
 
 - Old data import: status `completed` maps to `published` here — confirm per row during
