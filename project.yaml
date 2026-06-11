@@ -1,0 +1,28 @@
+name: studio-videos
+family: creator-studio
+description: System of record for standalone videos — production lifecycle, assets, todos, Todoist sync.
+repo: github.com/<owner>/studio-videos
+owner: Jason Taylor
+status: planned
+created: 2026-06-11
+language: python
+stack:
+  - python-3.14
+  - flask
+  - flask-restx
+  - sqlalchemy
+  - alembic
+  - uv
+  - pytest
+  - postgres-18
+depends_on:
+  - repo: studio-shared
+    artifact: studio-core (python)
+consumed_by:
+  - studio-cli
+  - studio-web
+  - studio-playlists   # read API: video lookup + snapshot refresh
+ports:
+  api: 5003
+  db_dev: 5435
+migrated_from: course-management (content_items where content_type='video')

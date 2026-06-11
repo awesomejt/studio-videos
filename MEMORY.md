@@ -1,0 +1,45 @@
+# MEMORY — studio-videos
+
+Durable context for agents and future sessions. Append decisions with dates; never rewrite
+history. Read at session start (per AGENTS.md).
+
+## Identity
+
+- System of record for standalone video facts in the Creator Studio family.
+- Siblings: studio-playlists (references our videos by ID + cached snapshot),
+  studio-courses (independent — lessons are NOT video records here), studio-cli /
+  studio-web (clients), studio-shared (`studio-core` lib), studio-deploy (homelab umbrella).
+- Born 2026-06-11 from the `course-management` monorepo refactor; blueprint docs live in
+  that repo's `refactor/` folder.
+
+## Decisions
+
+- **2026-06-11 — Typed schema over generic content table.** The monorepo's single
+  `content_items` table (content_type discriminator + self-FK) pushed all integrity rules
+  into app code. This repo uses real tables/FKs/enums; that decision is not revisited
+  without a written reason here.
+- **2026-06-11 — `video_assets` rows instead of `asset_progress` JSONB.** Queryable,
+  typed, and maps 1:1 to future Todoist subtasks.
+- **2026-06-11 — Snapshot endpoint is a versioned contract.** studio-playlists depends on
+  `{id, title, slug, youtube_video_id, duration_seconds, status}`. Additive changes fine;
+  removals/renames need coordination.
+- **2026-06-11 — Shared behavior comes from studio-core, never copied in.** Todos, audit,
+  settings, Todoist engine, observability.
+- **2026-06-11 — Lessons are not videos.** A course lesson's production tracking lives in
+  studio-courses. A future explicit "promote lesson to standalone video" workflow may
+  create records here; until then no course coupling.
+
+## Operator context
+
+- Solo developer (Jason): Flask advanced, Python advanced, Go comfortable, React novice.
+  Prefer boring Flask patterns over clever abstractions; container-first validation
+  (host has Docker, not necessarily Python).
+- Homelab k3s deployment; Todoist is the primary external integration (local-first
+  push + scheduled pull, no public webhook).
+
+## Gotchas / open questions
+
+- Old data import: status `completed` maps to `published` here — confirm per row during
+  migration (see refactor MIGRATION-PLAN.md).
+- Postgres enums require explicit ALTER TYPE in migrations when vocabulary grows — keep
+  in lockstep with `studio_core.enums` versions.
