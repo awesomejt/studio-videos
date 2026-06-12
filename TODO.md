@@ -6,7 +6,7 @@
 - [x] App factory with studio_core blueprints: healthz, metrics, JSON logging
 - [x] Alembic init + migration 0001: organizations, videos, video_assets, Postgres enums
 - [x] studio_core factories: todos, audit_events, settings, integration_* tables (migration 0002)
-- [ ] GitHub Actions CI (lint + test + openapi drift) — deferred, no remote yet
+- [x] GitHub Actions CI (lint + test + openapi drift)
 
 ## Phase 1 — Core API
 - [x] Organizations: model + seed `default` org + resolution helper
@@ -31,5 +31,6 @@
 ## Phase 4 — Production
 - [x] App-owned k8s base (Deployment + Service, `/healthz` probes, deploy-owned secrets)
 - [ ] Register k8s base in studio-deploy test/prod overlays after release tag exists
+- [ ] Image build/publish workflow for `ghcr.io/awesomejt/studio-videos` release tags
 - [x] Data migration support: accept `extra.migrated_from_id` on import (see refactor MIGRATION-PLAN.md)
 - [ ] YouTube Data API metadata pull (stretch)

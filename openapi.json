@@ -171,6 +171,37 @@
       ],
       "type": "object"
     },
+    "TodoistMapProjectsRequest": {
+      "properties": {
+        "dry_run": {
+          "default": true,
+          "type": "boolean"
+        },
+        "entities": {
+          "description": "List of {entity_type, entity_id, name} dicts to map to Todoist projects",
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "environment": {
+          "enum": [
+            "test",
+            "prod"
+          ],
+          "example": "test",
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entities",
+        "organization"
+      ],
+      "type": "object"
+    },
     "TodoistStatus": {
       "properties": {
         "connected": {
@@ -618,6 +649,31 @@
             "description": "Success"
           }
         },
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/map-projects": {
+      "post": {
+        "description": "g. courses).",
+        "operationId": "post___map_projects",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "payload",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/TodoistMapProjectsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Create Todoist projects for unmapped entities (e",
         "tags": [
           "integrations/todoist"
         ]

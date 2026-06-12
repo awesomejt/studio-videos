@@ -71,6 +71,14 @@ history. Read at session start (per AGENTS.md).
   `VIDEOS_DATABASE_URL` and Todoist tokens from deploy-owned `studio-app-secrets`, and
   uses the future image location `ghcr.io/awesomejt/studio-videos:0.1.0`. Deploy overlay
   registration remains pending until a release tag exists to pin.
+- **2026-06-12 — GitHub Actions CI added.** `.github/workflows/ci.yaml` checks out
+  `studio-videos` and sibling `awesomejt/studio-shared` so the current local path pin
+  (`../studio-shared/python/studio-core`) resolves in CI. The job installs UV, runs
+  `uv sync --frozen`, `uv run ruff check .`, and `uv run pytest -q`; pytest includes
+  the committed `openapi.json` drift test. Regenerated `openapi.json` to include the
+  current shared Todoist `map-projects` route exposed by `studio-core`. A separate image
+  publish workflow is still needed before release-tag deploy refs can consume
+  `ghcr.io/awesomejt/studio-videos`.
 
 ## Gotchas / open questions
 
