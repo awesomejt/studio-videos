@@ -14,6 +14,7 @@ from studio_core.todoist.models import (
     make_sync_state_model,
 )
 from studio_core.todoist.routes import make_namespace as make_todoist_ns
+from studio_core.todoist.scheduler import start_scheduler
 from studio_core.todos import make_namespace as make_todos_ns
 from studio_core.todos import make_todo_model
 
@@ -92,7 +93,7 @@ def create_app(config: dict | None = None):
         get_env_token=lambda env: config.get(f"TODOIST_{env.upper()}_API_TOKEN", ""),
     )
 
-    return create_studio_app(
+    app = create_studio_app(
         db,
         extra_namespaces=[
             make_videos_ns(record),
@@ -105,3 +106,5 @@ def create_app(config: dict | None = None):
         api_version="1.0",
         config=config,
     )
+    start_scheduler(app, engine)
+    return app

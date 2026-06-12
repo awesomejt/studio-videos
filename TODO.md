@@ -23,9 +23,9 @@
 - [x] Integration-tests container (HTTP-level, test profile)
 
 ## Phase 3 — Todoist
-- [ ] Mount studio_core todoist routes + scheduler (env-driven)
-- [ ] Mapping: video → Todoist task, video todos → tasks
-- [ ] Reconcile loop verified against test account
+- [x] Mount studio_core todoist routes + scheduler (env-driven)
+- [x] Mapping: video → Todoist task, video todos → tasks (via TodoSource/TodoProxy bridge)
+- [ ] Reconcile loop verified against test account (requires live token)
 - [ ] (later) asset states ↔ subtasks
 
 ## Phase 4 — Production
