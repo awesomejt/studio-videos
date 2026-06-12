@@ -23,6 +23,5 @@ COPY studio-videos/app/ ./app/
 COPY studio-videos/migrations/ ./migrations/
 COPY studio-videos/alembic.ini ./
 
-ENV FLASK_APP=app
 EXPOSE 5003
-CMD ["uv", "run", "flask", "run", "--host", "0.0.0.0", "--port", "5003"]
+CMD ["sh", "-c", "uv run --no-sync alembic upgrade head && uv run --no-sync gunicorn -b 0.0.0.0:5003 'app:create_app()'"]

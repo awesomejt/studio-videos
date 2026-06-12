@@ -118,7 +118,16 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
             if search:
                 q = q.filter(Video.title.ilike(f"%{search}%"))
 
-            return q.order_by(Video.created_at.desc()).all()
+            videos = q.order_by(Video.created_at.desc()).all()
+
+            # tags is a JSON list; filter in Python so the same code works on
+            # SQLite (tests) and Postgres. Switch to a JSONB @> query if the
+            # video count ever makes this a bottleneck.
+            tag = (request.args.get("tag") or "").strip()
+            if tag:
+                videos = [v for v in videos if tag in (v.tags or [])]
+
+            return videos
 
         @ns.expect(video_create)
         @ns.marshal_with(video_model, code=201)
@@ -131,6 +140,13 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
             if not title:
                 ns.abort(400, "title is required")
 
+            status = data.get("status", "planning")
+            if status not in _VIDEO_STATUSES:
+                ns.abort(400, f"Invalid status '{status}'")
+            video_type = data.get("video_type", "other")
+            if video_type not in _VIDEO_TYPES:
+                ns.abort(400, f"Invalid video_type '{video_type}'")
+
             slug = _unique_slug(title, org.id)
 
             video = Video(
@@ -139,8 +155,8 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
                 short_name=data.get("short_name"),
                 slug=slug,
                 description=data.get("description"),
-                video_type=data.get("video_type", "other"),
-                status=data.get("status", "planning"),
+                video_type=video_type,
+                status=status,
                 instructors=data.get("instructors", []),
                 tags=data.get("tags", []),
                 target_platform=data.get("target_platform", "youtube"),
@@ -186,6 +202,13 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
             data = request.get_json() or {}
             before = _snapshot(video)
 
+            status = data.get("status")
+            if status and status not in _VIDEO_STATUSES:
+                ns.abort(400, f"Invalid status '{status}'")
+            video_type = data.get("video_type")
+            if video_type and video_type not in _VIDEO_TYPES:
+                ns.abort(400, f"Invalid video_type '{video_type}'")
+
             updatable = (
                 "title", "short_name", "description", "video_type", "status",
                 "instructors", "tags", "target_platform", "youtube_video_id",
@@ -197,10 +220,6 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
 
             if "title" in data and data["title"] != before["title"]:
                 video.slug = _unique_slug(data["title"], org.id, exclude_id=video_id)
-
-            status = data.get("status")
-            if status and status not in _VIDEO_STATUSES:
-                ns.abort(400, f"Invalid status '{status}'")
 
             record(
                 organization=org_key,
@@ -330,6 +349,13 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
                 title = (item.get("title") or "").strip()
                 if not title:
                     ns.abort(400, "Each item must have a non-empty title")
+
+                status = item.get("status")
+                if status and status not in _VIDEO_STATUSES:
+                    ns.abort(400, f"Invalid status '{status}' for '{title}'")
+                video_type = item.get("video_type")
+                if video_type and video_type not in _VIDEO_TYPES:
+                    ns.abort(400, f"Invalid video_type '{video_type}' for '{title}'")
 
                 slug = item.get("slug") or _unique_slug(title, org.id)
                 video = Video.query.filter_by(organization_id=org.id, slug=slug).first()

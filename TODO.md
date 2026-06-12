@@ -34,3 +34,12 @@
 - [x] Image build/publish workflow: .github/workflows/release.yaml; triggers on studio-videos-v* tags; pushes ghcr.io/awesomejt/studio-videos:{version}
 - [x] Data migration support: accept `extra.migrated_from_id` on import (see refactor MIGRATION-PLAN.md)
 - [ ] YouTube Data API metadata pull (stretch)
+
+## Review follow-ups (2026-06-12, see ../REPORT.md)
+- [x] Fix migration 0001: postgresql.ENUM with values (fresh-PG migrate was broken)
+- [x] Fix tags column: JSONB (was TEXT[] vs db.JSON model — all PG inserts failed)
+- [x] Serve via gunicorn + migrate-on-boot in Dockerfile/compose/k8s (was flask dev server)
+- [x] Validate status/video_type on create/update/import (was DB-level 500)
+- [x] Implement documented `tag` filter on GET /videos/
+- [ ] Allow notes-only updates on PUT /videos/{id}/assets/{type} (state currently required)
+- [ ] Run integration-tests profile (PG-backed) in CI — would have caught the migration bugs

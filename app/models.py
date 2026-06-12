@@ -80,7 +80,7 @@ class Video(db.Model):
     video_type = db.Column(_video_type, nullable=False, default="other")
     status = db.Column(_video_status, nullable=False, default="planning")
     instructors = db.Column(db.JSON, nullable=False, default=list)
-    # JSON on the model is SQLite-compatible; migration 0001 creates TEXT[] in Postgres.
+    # JSON on the model is SQLite-compatible; migration 0001 creates JSONB in Postgres.
     tags = db.Column(db.JSON, nullable=False, default=list, server_default="[]")
     target_platform = db.Column(db.String(50), nullable=False, default="youtube")
     youtube_video_id = db.Column(db.String(20))

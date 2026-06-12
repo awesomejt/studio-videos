@@ -4,13 +4,11 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import pytest
+from app.models import Organization, Video, VideoAsset
+from app.models import db as videos_db
+from app.routes_todoist_assets import make_asset_todoist_ns
 from flask import Flask
 from flask_restx import Api
-
-from app.models import Organization, Video, VideoAsset, db as videos_db
-from app.routes_todoist_assets import make_asset_todoist_ns
-
 
 # ------------------------------------------------------------------
 # Helpers
@@ -53,9 +51,14 @@ def _seed(app):
         videos_db.session.flush()
 
         # 2 applicable + 1 not_applicable
-        videos_db.session.add(VideoAsset(video_id=video.id, asset_type="script", state="not_started"))
-        videos_db.session.add(VideoAsset(video_id=video.id, asset_type="audio_recording", state="in_progress"))
-        videos_db.session.add(VideoAsset(video_id=video.id, asset_type="captions", state="not_applicable"))
+        for asset_type, state in (
+            ("script", "not_started"),
+            ("audio_recording", "in_progress"),
+            ("captions", "not_applicable"),
+        ):
+            videos_db.session.add(
+                VideoAsset(video_id=video.id, asset_type=asset_type, state=state)
+            )
         videos_db.session.commit()
         return org.id, video.id
 
@@ -88,13 +91,17 @@ def test_map_asset_subtasks_not_registered_when_flag_off(client):
 
 def test_map_video_tasks_requires_project_id():
     app = _make_app()
-    resp = app.test_client().post("/integrations/todoist/map-video-tasks", json={"organization": "o"})
+    resp = app.test_client().post(
+        "/integrations/todoist/map-video-tasks", json={"organization": "o"}
+    )
     assert resp.status_code == 400
 
 
 def test_map_video_tasks_unknown_org_404():
     engine = MagicMock()
-    engine.map_tasks.return_value = {"created": 0, "skipped": 0, "details": [], "dry_run": True, "project_id": "p"}
+    engine.map_tasks.return_value = {
+        "created": 0, "skipped": 0, "details": [], "dry_run": True, "project_id": "p",
+    }
 
     app = _make_app(engine=engine)
     _seed(app)

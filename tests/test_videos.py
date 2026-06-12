@@ -81,6 +81,18 @@ def test_list_invalid_status(client, default_org):
     assert resp.status_code == 400
 
 
+def test_list_filter_tag(client, default_org):
+    post_video(client, {"title": "Tagged", "tags": ["python", "docker"]})
+    post_video(client, {"title": "Untagged"})
+    post_video(client, {"title": "Other Tag", "tags": ["golang"]})
+
+    resp = client.get("/videos/?tag=python", headers=HEADERS)
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert len(data) == 1
+    assert data[0]["title"] == "Tagged"
+
+
 # ---------------------------------------------------------------------------
 # Video create
 # ---------------------------------------------------------------------------
@@ -102,6 +114,28 @@ def test_create_slug_collision(client, default_org):
 
 def test_create_missing_title(client, default_org):
     resp = client.post("/videos/", data=json.dumps({}), headers=HEADERS)
+    assert resp.status_code == 400
+
+
+def test_create_invalid_status(client, default_org):
+    resp = client.post(
+        "/videos/", data=json.dumps({"title": "X", "status": "bogus"}), headers=HEADERS
+    )
+    assert resp.status_code == 400
+
+
+def test_create_invalid_video_type(client, default_org):
+    resp = client.post(
+        "/videos/", data=json.dumps({"title": "X", "video_type": "vlog"}), headers=HEADERS
+    )
+    assert resp.status_code == 400
+
+
+def test_update_invalid_video_type(client, default_org):
+    v = post_video(client, {"title": "Valid Video"})
+    resp = client.put(
+        f"/videos/{v['id']}", data=json.dumps({"video_type": "vlog"}), headers=HEADERS
+    )
     assert resp.status_code == 400
 
 

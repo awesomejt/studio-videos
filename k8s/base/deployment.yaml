@@ -27,7 +27,7 @@ spec:
             - sh
             - -c
           args:
-            - uv run --no-sync alembic upgrade head && uv run --no-sync flask run --host 0.0.0.0 --port 5003
+            - uv run --no-sync alembic upgrade head && uv run --no-sync gunicorn -b 0.0.0.0:5003 'app:create_app()'
           ports:
             - name: http
               containerPort: 5003

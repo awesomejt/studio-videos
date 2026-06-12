@@ -12,7 +12,7 @@ from __future__ import annotations
 from flask import request
 from flask_restx import Namespace, Resource
 
-from .models import Organization, Video, VideoAsset, db
+from .models import Organization, Video
 
 
 def make_asset_todoist_ns(engine, *, path: str = "/integrations/todoist") -> Namespace:
@@ -60,7 +60,13 @@ def make_asset_todoist_ns(engine, *, path: str = "/integrations/todoist") -> Nam
             videos = q.order_by(Video.id).all()
 
             entities = [
-                {"entity_type": "video", "entity_id": v.id, "name": v.title, "section_id": None, "parent_id": None}
+                {
+                    "entity_type": "video",
+                    "entity_id": v.id,
+                    "name": v.title,
+                    "section_id": None,
+                    "parent_id": None,
+                }
                 for v in videos
             ]
             report = engine.map_tasks(
@@ -121,26 +127,6 @@ def make_asset_todoist_ns(engine, *, path: str = "/integrations/todoist") -> Nam
                     }
                     continue
 
-                # Find a project_id from the video's task mapping (for create_task project param)
-                # We need to pass project_id to map_tasks; look up through mapping
-                from studio_core.todoist.models import make_mapping_model
-                connection_q = engine.Connection.query.filter_by(
-                    organization=org_key, provider="todoist", environment=environment, is_active=True
-                ).first()
-                project_id: str | None = None
-                if connection_q:
-                    task_mapping = engine.Mapping.query.filter_by(
-                        organization=org_key,
-                        provider="todoist",
-                        connection_id=connection_q.id,
-                        local_entity_type="video",
-                        local_entity_id=video.id,
-                        remote_entity_type="task",
-                    ).first()
-                    if task_mapping:
-                        # Find project from any project mapping for the org; fall back to None
-                        project_id = None  # create_task will use parent_id's project implicitly
-
                 applicable_assets = [a for a in video.assets if a.state != "not_applicable"]
                 entities = [
                     {
@@ -154,13 +140,18 @@ def make_asset_todoist_ns(engine, *, path: str = "/integrations/todoist") -> Nam
                 ]
 
                 if not entities:
-                    report["videos"][str(video.id)] = {"skipped": True, "reason": "no applicable assets"}
+                    report["videos"][str(video.id)] = {
+                        "skipped": True,
+                        "reason": "no applicable assets",
+                    }
                     continue
 
+                # Empty project_id: create_task omits it, and Todoist places the
+                # subtask in the parent task's project via parent_id.
                 result = engine.map_tasks(
                     org_key,
                     environment,
-                    project_id=project_id or "",
+                    project_id="",
                     entities=entities,
                     dry_run=dry_run,
                 )

@@ -29,6 +29,18 @@ history. Read at session start (per AGENTS.md).
   studio-courses. A future explicit "promote lesson to standalone video" workflow may
   create records here; until then no course coupling.
 
+- **2026-06-12 — Full-suite review fixes (see ../REPORT.md).** Three blockers found and
+  fixed: (1) migration 0001 used `sa.Enum(name=…, create_type=False)` which emits an
+  empty `CREATE TYPE` on current SQLAlchemy — fresh Postgres migrations failed; now uses
+  `postgresql.ENUM(values…, create_type=False)` like the sibling repos. (2) `tags` was
+  `TEXT[]` in the migration but `db.JSON` on the model — every insert failed on Postgres;
+  column is now JSONB (GIN index retained). (3) Dockerfile/compose/k8s ran the Flask dev
+  server; all now run `alembic upgrade head && gunicorn` (gunicorn added to deps). Also:
+  status/video_type now validated on create/update/import (400 instead of DB-level 500),
+  the documented-but-missing `tag` filter on `GET /videos/` was implemented (in-Python
+  over the JSON list), and the dead project_id lookup in routes_todoist_assets.py was
+  removed. Verified live against postgres:18: fresh migrate + full endpoint smoke.
+
 ## Operator context
 
 - Solo developer (Jason): Flask advanced, Python advanced, Go comfortable, React novice.

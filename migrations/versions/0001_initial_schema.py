@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sqlalchemy as sa
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 revision = "0001"
 down_revision = None
@@ -75,18 +76,32 @@ def upgrade() -> None:
         sa.Column("description", sa.Text),
         sa.Column(
             "video_type",
-            sa.Enum(name="video_type", create_type=False),
+            postgresql.ENUM(
+                "presentation", "screen", "talking_head", "short", "other",
+                name="video_type", create_type=False,
+            ),
             nullable=False,
             server_default="other",
         ),
         sa.Column(
             "status",
-            sa.Enum(name="video_status", create_type=False),
+            postgresql.ENUM(
+                "planning", "scripting", "recording", "editing",
+                "publishing", "captioning", "published", "archived",
+                name="video_status", create_type=False,
+            ),
             nullable=False,
             server_default="planning",
         ),
         sa.Column("instructors", sa.JSON, nullable=False, server_default="[]"),
-        sa.Column("tags", sa.ARRAY(sa.Text), nullable=False, server_default="{}"),
+        # JSONB (not TEXT[]) so the column accepts the model's db.JSON binds;
+        # GIN works on jsonb for future containment (@>) queries.
+        sa.Column(
+            "tags",
+            postgresql.JSONB,
+            nullable=False,
+            server_default=sa.text("'[]'::jsonb"),
+        ),
         sa.Column("target_platform", sa.String(50), nullable=False, server_default="youtube"),
         sa.Column("youtube_video_id", sa.String(20)),
         sa.Column("duration_seconds", sa.Integer),
@@ -120,12 +135,19 @@ def upgrade() -> None:
         ),
         sa.Column(
             "asset_type",
-            sa.Enum(name="asset_type", create_type=False),
+            postgresql.ENUM(
+                "outline", "script", "audio_recording", "audio_editing",
+                "video_recording", "video_editing", "illustrations", "titles", "captions",
+                name="asset_type", create_type=False,
+            ),
             nullable=False,
         ),
         sa.Column(
             "state",
-            sa.Enum(name="asset_state", create_type=False),
+            postgresql.ENUM(
+                "not_applicable", "not_started", "in_progress", "blocked", "done",
+                name="asset_state", create_type=False,
+            ),
             nullable=False,
             server_default="not_started",
         ),
