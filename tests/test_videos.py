@@ -398,6 +398,27 @@ def test_import_updates(client, default_org):
     assert get_resp.get_json()["status"] == "scripting"
 
 
+def test_import_preserves_migrated_from_id(client, default_org):
+    import json as _json
+
+    resp = client.post(
+        "/videos/import",
+        data=_json.dumps([
+            {
+                "title": "Migrated Video",
+                "slug": "migrated-video",
+                "extra": {"migrated_from_id": 1234},
+            }
+        ]),
+        headers=HEADERS,
+    )
+
+    assert resp.status_code == 200
+    vid_id = resp.get_json()[0]["id"]
+    get_resp = client.get(f"/videos/{vid_id}", headers=HEADERS)
+    assert get_resp.get_json()["extra"]["migrated_from_id"] == 1234
+
+
 def test_import_not_array(client, default_org):
     import json as _json
     resp = client.post(

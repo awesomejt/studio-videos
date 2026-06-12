@@ -56,6 +56,11 @@ history. Read at session start (per AGENTS.md).
   but route also defaults to "planning"); `AssetType`/`AssetState` values from
   `studio_core.enums` used as frozensets for validation. Swagger openapi.json not yet committed.
 
+- **2026-06-12 — Review cleanup.** Replaced the placeholder `openapi.json` with the
+  generated Flask-RESTX Swagger document and added a drift test. Added import coverage
+  proving `extra.migrated_from_id` is preserved for migration support. Offline suite:
+  42 tests pass; ruff clean.
+
 ## Gotchas / open questions
 
 - Old data import: status `completed` maps to `published` here — confirm per row during

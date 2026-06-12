@@ -14,7 +14,7 @@
 - [x] Archive flow (soft archive; deletion guard for published)
 - [x] Asset endpoints (`GET /videos/{id}/assets`, `PUT .../assets/{asset_type}`)
 - [x] Audit events on all mutations; pytest coverage per route
-- [ ] Swagger + committed openapi.json
+- [x] Swagger + committed openapi.json + drift test
 
 ## Phase 2 — Interop
 - [x] Snapshot endpoints (`GET /videos/{id}/snapshot`, `POST /videos/snapshots`) — contract test fixture published for studio-playlists
@@ -30,5 +30,5 @@
 
 ## Phase 4 — Production
 - [ ] k8s base + test/prod overlays (probe /healthz), registered in studio-deploy
-- [ ] Data migration support: accept `extra.migrated_from_id` on import (see refactor MIGRATION-PLAN.md)
+- [x] Data migration support: accept `extra.migrated_from_id` on import (see refactor MIGRATION-PLAN.md)
 - [ ] YouTube Data API metadata pull (stretch)
