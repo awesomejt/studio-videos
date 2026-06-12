@@ -41,5 +41,6 @@
 - [x] Serve via gunicorn + migrate-on-boot in Dockerfile/compose/k8s (was flask dev server)
 - [x] Validate status/video_type on create/update/import (was DB-level 500)
 - [x] Implement documented `tag` filter on GET /videos/
+- [x] migration 0003: unique constraint on integration_mappings (2026-06-12)
 - [ ] Allow notes-only updates on PUT /videos/{id}/assets/{type} (state currently required)
 - [ ] Run integration-tests profile (PG-backed) in CI — would have caught the migration bugs
