@@ -9,11 +9,11 @@
 - [ ] GitHub Actions CI (lint + test + openapi drift) — deferred, no remote yet
 
 ## Phase 1 — Core API
-- [ ] Organizations: model + seed `default` org + resolution helper
-- [ ] Videos CRUD with filters (status, tag, platform, q) + slug generation + org scoping
-- [ ] Archive flow (soft archive; deletion guard for published)
-- [ ] Asset endpoints (`GET /videos/{id}/assets`, `PUT .../assets/{asset_type}`)
-- [ ] Audit events on all mutations; pytest coverage per route
+- [x] Organizations: model + seed `default` org + resolution helper
+- [x] Videos CRUD with filters (status, tag, platform, q) + slug generation + org scoping
+- [x] Archive flow (soft archive; deletion guard for published)
+- [x] Asset endpoints (`GET /videos/{id}/assets`, `PUT .../assets/{asset_type}`)
+- [x] Audit events on all mutations; pytest coverage per route
 - [ ] Swagger + committed openapi.json
 
 ## Phase 2 — Interop

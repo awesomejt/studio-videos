@@ -1,0 +1,312 @@
+"""Videos CRUD + asset state routes."""
+
+from __future__ import annotations
+
+import re
+
+from flask import request
+from flask_restx import Namespace, Resource
+from studio_core.enums import AssetState, AssetType
+from studio_core.orgs import request_organization
+
+from .contracts import register_models
+from .models import Organization, Video, VideoAsset, db
+
+_ASSET_TYPES = frozenset(e.value for e in AssetType)
+_ASSET_STATES = frozenset(e.value for e in AssetState)
+
+_VIDEO_STATUSES = (
+    "planning", "scripting", "recording", "editing",
+    "publishing", "captioning", "published", "archived",
+)
+_VIDEO_TYPES = ("presentation", "screen", "talking_head", "short", "other")
+
+
+def _slugify(text: str) -> str:
+    slug = text.lower().strip()
+    slug = re.sub(r"[^\w\s-]", "", slug)
+    slug = re.sub(r"[\s_]+", "-", slug)
+    slug = re.sub(r"-{2,}", "-", slug)
+    return slug.strip("-")
+
+
+def _unique_slug(title: str, org_id: int, exclude_id: int | None = None) -> str:
+    base = _slugify(title)
+    candidate = base
+    counter = 1
+    while True:
+        q = Video.query.filter_by(organization_id=org_id, slug=candidate)
+        if exclude_id:
+            q = q.filter(Video.id != exclude_id)
+        if not q.first():
+            return candidate
+        candidate = f"{base}-{counter}"
+        counter += 1
+
+
+def _get_org_or_abort(ns: Namespace, org_key: str):
+    org = Organization.query.filter_by(key=org_key).first()
+    if not org:
+        ns.abort(404, f"Organization '{org_key}' not found")
+    return org
+
+
+def _snapshot(video: Video) -> dict:
+    return {
+        "id": video.id,
+        "title": video.title,
+        "short_name": video.short_name,
+        "slug": video.slug,
+        "status": video.status,
+        "video_type": video.video_type,
+        "instructors": video.instructors,
+        "tags": video.tags,
+        "target_platform": video.target_platform,
+        "youtube_video_id": video.youtube_video_id,
+        "duration_seconds": video.duration_seconds,
+        "relative_path": video.relative_path,
+        "published_at": video.published_at.isoformat() if video.published_at else None,
+    }
+
+
+def make_namespace(record, *, path: str = "/videos") -> Namespace:
+    ns = Namespace(path.strip("/"), description="Video management")
+
+    models = register_models(ns)
+    video_model = models["video"]
+    video_create = models["video_create"]
+    video_update = models["video_update"]
+
+    @ns.route("/")
+    class VideoList(Resource):
+        @ns.marshal_list_with(video_model)
+        @ns.doc(params={
+            "status": "Filter by status",
+            "tag": "Filter by tag (exact match)",
+            "platform": "Filter by target_platform",
+            "q": "Full-text search on title",
+        })
+        def get(self):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+
+            q = Video.query.filter_by(organization_id=org.id)
+
+            status = request.args.get("status")
+            if status:
+                if status not in _VIDEO_STATUSES:
+                    ns.abort(400, f"Invalid status '{status}'")
+                q = q.filter(Video.status == status)
+
+            platform = request.args.get("platform")
+            if platform:
+                q = q.filter(Video.target_platform == platform)
+
+            search = request.args.get("q", "").strip()
+            if search:
+                q = q.filter(Video.title.ilike(f"%{search}%"))
+
+            return q.order_by(Video.created_at.desc()).all()
+
+        @ns.expect(video_create)
+        @ns.marshal_with(video_model, code=201)
+        def post(self):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+
+            data = request.get_json() or {}
+            title = (data.get("title") or "").strip()
+            if not title:
+                ns.abort(400, "title is required")
+
+            slug = _unique_slug(title, org.id)
+
+            video = Video(
+                organization_id=org.id,
+                title=title,
+                short_name=data.get("short_name"),
+                slug=slug,
+                description=data.get("description"),
+                video_type=data.get("video_type", "other"),
+                status=data.get("status", "planning"),
+                instructors=data.get("instructors", []),
+                tags=data.get("tags", []),
+                target_platform=data.get("target_platform", "youtube"),
+                youtube_video_id=data.get("youtube_video_id"),
+                duration_seconds=data.get("duration_seconds"),
+                relative_path=data.get("relative_path"),
+                extra=data.get("extra", {}),
+            )
+            db.session.add(video)
+            db.session.flush()
+
+            record(
+                organization=org_key,
+                entity_type="video",
+                entity_id=str(video.id),
+                action="created",
+                after=_snapshot(video),
+            )
+            db.session.commit()
+            return video, 201
+
+    @ns.route("/<int:video_id>")
+    @ns.response(404, "Video not found")
+    class VideoDetail(Resource):
+        @ns.marshal_with(video_model)
+        def get(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+            return video
+
+        @ns.expect(video_update)
+        @ns.marshal_with(video_model)
+        def put(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+
+            data = request.get_json() or {}
+            before = _snapshot(video)
+
+            updatable = (
+                "title", "short_name", "description", "video_type", "status",
+                "instructors", "tags", "target_platform", "youtube_video_id",
+                "duration_seconds", "relative_path", "published_at", "extra",
+            )
+            for key in updatable:
+                if key in data:
+                    setattr(video, key, data[key])
+
+            if "title" in data and data["title"] != before["title"]:
+                video.slug = _unique_slug(data["title"], org.id, exclude_id=video_id)
+
+            status = data.get("status")
+            if status and status not in _VIDEO_STATUSES:
+                ns.abort(400, f"Invalid status '{status}'")
+
+            record(
+                organization=org_key,
+                entity_type="video",
+                entity_id=str(video_id),
+                action="updated",
+                before=before,
+                after=_snapshot(video),
+            )
+            db.session.commit()
+            return video
+
+        @ns.response(204, "Deleted")
+        def delete(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+            if video.status == "published":
+                ns.abort(409, "Cannot delete a published video; archive it first")
+
+            before = _snapshot(video)
+            db.session.delete(video)
+            record(
+                organization=org_key,
+                entity_type="video",
+                entity_id=str(video_id),
+                action="deleted",
+                before=before,
+            )
+            db.session.commit()
+            return "", 204
+
+    @ns.route("/<int:video_id>/archive")
+    @ns.response(404, "Video not found")
+    class VideoArchive(Resource):
+        @ns.marshal_with(video_model)
+        def post(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+
+            before = _snapshot(video)
+            video.status = "archived"
+            record(
+                organization=org_key,
+                entity_type="video",
+                entity_id=str(video_id),
+                action="archived",
+                before=before,
+                after=_snapshot(video),
+            )
+            db.session.commit()
+            return video
+
+    # ------------------------------------------------------------------
+    # Asset state routes (nested under /videos/<id>/assets)
+    # ------------------------------------------------------------------
+
+    asset_model = models["video_asset"]
+    asset_update = models["asset_update"]
+
+    @ns.route("/<int:video_id>/assets")
+    @ns.response(404, "Video not found")
+    class AssetList(Resource):
+        @ns.marshal_list_with(asset_model)
+        def get(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+            return VideoAsset.query.filter_by(video_id=video_id).all()
+
+    @ns.route("/<int:video_id>/assets/<string:asset_type>")
+    @ns.response(404, "Video not found")
+    class AssetDetail(Resource):
+        @ns.expect(asset_update)
+        @ns.marshal_with(asset_model)
+        def put(self, video_id: int, asset_type: str):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+            if asset_type not in _ASSET_TYPES:
+                ns.abort(400, f"Invalid asset_type '{asset_type}'")
+
+            data = request.get_json() or {}
+            state = (data.get("state") or "").strip()
+            if state not in _ASSET_STATES:
+                ns.abort(400, f"Invalid state '{state}'")
+
+            asset = VideoAsset.query.filter_by(
+                video_id=video_id, asset_type=asset_type
+            ).first()
+            before_state = asset.state if asset else None
+
+            if not asset:
+                asset = VideoAsset(video_id=video_id, asset_type=asset_type, state=state)
+                db.session.add(asset)
+            else:
+                asset.state = state
+            if "notes" in data:
+                asset.notes = data["notes"]
+
+            record(
+                organization=org_key,
+                entity_type="video_asset",
+                entity_id=f"{video_id}/{asset_type}",
+                action="updated",
+                before={"state": before_state},
+                after={"state": state},
+            )
+            db.session.commit()
+            return asset
+
+    return ns

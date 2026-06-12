@@ -48,6 +48,14 @@ history. Read at session start (per AGENTS.md).
   studio_core factory functions register tables on a module-level `db` — `create_app()`
   must only be called once per process; test suite uses session-scoped app fixture.
 
+- **2026-06-12 — Phase 1 complete.** Videos CRUD (`GET/POST /videos/`, `GET/PUT/DELETE
+  /videos/{id}`, `POST /videos/{id}/archive`), asset state routes (`GET /videos/{id}/assets`,
+  `PUT /videos/{id}/assets/{asset_type}`), audit events on all mutations.
+  31 tests pass. Key notes: flask-restx models registered on Namespace via `ns.model()`
+  (not on the outer Api); `status` must be passed explicitly in POST (model default="planning"
+  but route also defaults to "planning"); `AssetType`/`AssetState` values from
+  `studio_core.enums` used as frozensets for validation. Swagger openapi.json not yet committed.
+
 ## Gotchas / open questions
 
 - Old data import: status `completed` maps to `published` here — confirm per row during
