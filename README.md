@@ -24,6 +24,18 @@ else stores video truth.
 * [MEMORY.md](MEMORY.md) — seeded decisions and context
 * [project.yaml](project.yaml) — machine-readable project metadata
 
+## Deployment
+
+`k8s/base` contains the app-owned Kubernetes base consumed by `studio-deploy`. The base
+expects deploy-owned secrets named `studio-app-secrets` with `VIDEOS_DATABASE_URL`,
+`VIDEOS_TODOIST_TEST_API_TOKEN`, and `VIDEOS_TODOIST_PROD_API_TOKEN`.
+
+Validate the base with:
+
+```bash
+kubectl kustomize k8s/base
+```
+
 ## Origin
 
 Extracted from the `course-management` monorepo. The old system modeled videos as

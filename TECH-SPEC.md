@@ -23,8 +23,8 @@ studio-videos/
   migrations/            # alembic
   tests/                 # pytest, route-level
   integration-tests/     # HTTP-level, compose `test` profile
-  docker-compose.yaml    # api :5003 + postgres :5435 + test profile
-  k8s/                   # base + overlays (test/prod), composed by studio-deploy
+  compose.yaml           # api :5003 + postgres :5435 + test profile
+  k8s/base/              # app-owned Kubernetes base, composed by studio-deploy
   pyproject.toml         # uv-managed
   openapi.json           # committed, regenerated in CI
 ```
@@ -129,6 +129,14 @@ Snapshot payload (contract with studio-playlists — version carefully):
 * `docker compose --profile test run --rm integration-tests` — HTTP-level, isolated
   db-test/api-test services (pattern carried from the monorepo).
 * CI (GitHub Actions): lint (ruff), tests, openapi.json drift check, image build.
+
+## Kubernetes
+
+The app-owned base is intentionally environment-neutral. `studio-deploy` owns namespaces,
+ingress, Postgres, and secret generation, then references this base by immutable release
+tag. The base exposes a ClusterIP Service on port 5003, uses `/healthz` readiness and
+liveness probes, reads `DATABASE_URL` from `studio-app-secrets/VIDEOS_DATABASE_URL`, and
+runs Alembic before starting Flask.
 
 ## Configuration (env)
 

@@ -64,6 +64,13 @@ history. Read at session start (per AGENTS.md).
   `.env` (legacy `TODO_API_DEV_TOKEN` fallback), verified `/integrations/todoist/status`,
   `/connect`, dry-run `/sync`, live `/sync`, dry-run `/reconcile`, and remote task
   cleanup against Todoist API v1.
+- **2026-06-12 — App-owned Kubernetes base added.** `k8s/base` now defines the
+  `studio-videos` Deployment and ClusterIP Service for studio-deploy to compose by
+  release tag. The Deployment keeps one replica because it runs Alembic before Flask on
+  startup, uses `/healthz` readiness/liveness probes on port 5003, reads
+  `VIDEOS_DATABASE_URL` and Todoist tokens from deploy-owned `studio-app-secrets`, and
+  uses the future image location `ghcr.io/awesomejt/studio-videos:0.1.0`. Deploy overlay
+  registration remains pending until a release tag exists to pin.
 
 ## Gotchas / open questions
 
@@ -71,3 +78,6 @@ history. Read at session start (per AGENTS.md).
   migration (see refactor MIGRATION-PLAN.md).
 - Postgres enums require explicit ALTER TYPE in migrations when vocabulary grows — keep
   in lockstep with `studio_core.enums` versions.
+- The k8s base is buildable on its own, but deploy overlays should not reference it from
+  a floating branch. Add the remote kustomize ref only after `studio-videos-v...` is
+  tagged and pushed.

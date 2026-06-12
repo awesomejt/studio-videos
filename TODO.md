@@ -29,6 +29,7 @@
 - [ ] (later) asset states ↔ subtasks
 
 ## Phase 4 — Production
-- [ ] k8s base + test/prod overlays (probe /healthz), registered in studio-deploy
+- [x] App-owned k8s base (Deployment + Service, `/healthz` probes, deploy-owned secrets)
+- [ ] Register k8s base in studio-deploy test/prod overlays after release tag exists
 - [x] Data migration support: accept `extra.migrated_from_id` on import (see refactor MIGRATION-PLAN.md)
 - [ ] YouTube Data API metadata pull (stretch)
