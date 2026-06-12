@@ -30,7 +30,7 @@
 
 ## Phase 4 — Production
 - [x] App-owned k8s base (Deployment + Service, `/healthz` probes, deploy-owned secrets)
-- [ ] Register k8s base in studio-deploy test/prod overlays after release tag exists
+- [x] Register k8s base in studio-deploy test/prod overlays — vendored at studio-videos-v0.1.0 (see studio-deploy k8s/apps/)
 - [ ] Image build/publish workflow for `ghcr.io/awesomejt/studio-videos` release tags
 - [x] Data migration support: accept `extra.migrated_from_id` on import (see refactor MIGRATION-PLAN.md)
 - [ ] YouTube Data API metadata pull (stretch)
