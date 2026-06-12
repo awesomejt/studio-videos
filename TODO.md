@@ -26,7 +26,7 @@
 - [x] Mount studio_core todoist routes + scheduler (env-driven)
 - [x] Mapping: video → Todoist task, video todos → tasks (via TodoSource/TodoProxy bridge)
 - [x] Manual connect/sync/reconcile verified against test account
-- [ ] (later) asset states ↔ subtasks
+- [x] Asset states ↔ Todoist subtasks: feature-flagged (TODOIST_ASSET_TASKS=true); POST /integrations/todoist/map-video-tasks maps videos→tasks; POST /integrations/todoist/map-asset-subtasks maps applicable assets→subtasks; 7 tests
 
 ## Phase 4 — Production
 - [x] App-owned k8s base (Deployment + Service, `/healthz` probes, deploy-owned secrets)

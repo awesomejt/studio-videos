@@ -19,6 +19,7 @@ from studio_core.todos import make_namespace as make_todos_ns
 from studio_core.todos import make_todo_model
 
 from .models import Organization, Video, db
+from .routes_todoist_assets import make_asset_todoist_ns
 from .routes_videos import make_namespace as make_videos_ns
 
 
@@ -70,9 +71,17 @@ def _lookup_video(video_id: int, org_key: str):
     return video
 
 
+def _is_truthy(value) -> bool:
+    if isinstance(value, bool):
+        return value
+    return str(value).lower() in ("1", "true", "yes", "on")
+
+
 def create_app(config: dict | None = None):
     if config is None:
         config = read_config()
+
+    asset_tasks_enabled = _is_truthy(config.get("TODOIST_ASSET_TASKS", False))
 
     AuditEvent = make_audit_model(db)
     Setting = make_setting_model(db)
@@ -93,15 +102,19 @@ def create_app(config: dict | None = None):
         get_env_token=lambda env: config.get(f"TODOIST_{env.upper()}_API_TOKEN", ""),
     )
 
+    extra_ns = [
+        make_videos_ns(record),
+        make_audit_ns(db, AuditEvent),
+        make_todos_ns(db, TodoItem, record, lookup_parent=_lookup_video),
+        make_settings_ns(db, Setting, record),
+        make_todoist_ns(engine),
+    ]
+    if asset_tasks_enabled:
+        extra_ns.append(make_asset_todoist_ns(engine))
+
     app = create_studio_app(
         db,
-        extra_namespaces=[
-            make_videos_ns(record),
-            make_audit_ns(db, AuditEvent),
-            make_todos_ns(db, TodoItem, record, lookup_parent=_lookup_video),
-            make_settings_ns(db, Setting, record),
-            make_todoist_ns(engine),
-        ],
+        extra_namespaces=extra_ns,
         title="Studio Videos API",
         api_version="1.0",
         config=config,
