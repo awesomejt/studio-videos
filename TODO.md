@@ -25,7 +25,7 @@
 ## Phase 3 — Todoist
 - [x] Mount studio_core todoist routes + scheduler (env-driven)
 - [x] Mapping: video → Todoist task, video todos → tasks (via TodoSource/TodoProxy bridge)
-- [ ] Reconcile loop verified against test account (requires live token)
+- [x] Manual connect/sync/reconcile verified against test account
 - [ ] (later) asset states ↔ subtasks
 
 ## Phase 4 — Production

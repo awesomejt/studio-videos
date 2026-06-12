@@ -60,6 +60,10 @@ history. Read at session start (per AGENTS.md).
   generated Flask-RESTX Swagger document and added a drift test. Added import coverage
   proving `extra.migrated_from_id` is preserved for migration support. Offline suite:
   42 tests pass; ruff clean.
+- **2026-06-12 — Todoist live check passed.** Using the test token from the parent
+  `.env` (legacy `TODO_API_DEV_TOKEN` fallback), verified `/integrations/todoist/status`,
+  `/connect`, dry-run `/sync`, live `/sync`, dry-run `/reconcile`, and remote task
+  cleanup against Todoist API v1.
 
 ## Gotchas / open questions
 
