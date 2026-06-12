@@ -51,6 +51,18 @@ def _get_org_or_abort(ns: Namespace, org_key: str):
     return org
 
 
+def _snap(video: Video) -> dict:
+    """Minimal snapshot for cross-service contracts (studio-playlists)."""
+    return {
+        "id": video.id,
+        "title": video.title,
+        "slug": video.slug,
+        "youtube_video_id": video.youtube_video_id,
+        "duration_seconds": video.duration_seconds,
+        "status": video.status,
+    }
+
+
 def _snapshot(video: Video) -> dict:
     return {
         "id": video.id,
@@ -246,6 +258,115 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
             )
             db.session.commit()
             return video
+
+    # ------------------------------------------------------------------
+    # Snapshot routes — minimal contract for studio-playlists
+    # ------------------------------------------------------------------
+
+    snapshot_model = models["snapshot"]
+
+    @ns.route("/<int:video_id>/snapshot")
+    @ns.response(404, "Video not found")
+    class VideoSnapshotDetail(Resource):
+        @ns.marshal_with(snapshot_model)
+        def get(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+            return _snap(video)
+
+    @ns.route("/snapshots")
+    class VideoSnapshotBulk(Resource):
+        def post(self):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            data = request.get_json() or {}
+            ids = data.get("ids") or []
+            if not isinstance(ids, list):
+                ns.abort(400, "'ids' must be a list")
+            videos = Video.query.filter(
+                Video.organization_id == org.id,
+                Video.id.in_(ids),
+            ).all()
+            return [_snap(v) for v in videos]
+
+    # ------------------------------------------------------------------
+    # Export / Import — backup and migration support
+    # ------------------------------------------------------------------
+
+    video_import_model = models["video_import"]
+
+    @ns.route("/<int:video_id>/export")
+    @ns.response(404, "Video not found")
+    class VideoExport(Resource):
+        def get(self, video_id: int):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            video = db.session.get(Video, video_id)
+            if not video or video.organization_id != org.id:
+                ns.abort(404, "Video not found")
+            return {
+                **_snapshot(video),
+                "assets": [
+                    {"asset_type": a.asset_type, "state": a.state, "notes": a.notes}
+                    for a in video.assets
+                ],
+            }
+
+    @ns.route("/import")
+    class VideoImport(Resource):
+        @ns.expect([video_import_model])
+        def post(self):
+            org_key = request_organization()
+            org = _get_org_or_abort(ns, org_key)
+            items = request.get_json() or []
+            if not isinstance(items, list):
+                ns.abort(400, "Body must be a JSON array")
+
+            results = []
+            for item in items:
+                title = (item.get("title") or "").strip()
+                if not title:
+                    ns.abort(400, "Each item must have a non-empty title")
+
+                slug = item.get("slug") or _unique_slug(title, org.id)
+                video = Video.query.filter_by(organization_id=org.id, slug=slug).first()
+
+                if video:
+                    updatable = (
+                        "title", "short_name", "description", "video_type", "status",
+                        "instructors", "tags", "target_platform", "youtube_video_id",
+                        "duration_seconds", "relative_path", "published_at", "extra",
+                    )
+                    for key in updatable:
+                        if key in item:
+                            setattr(video, key, item[key])
+                    results.append({"slug": slug, "action": "updated", "id": video.id})
+                else:
+                    video = Video(
+                        organization_id=org.id,
+                        title=title,
+                        short_name=item.get("short_name"),
+                        slug=slug,
+                        description=item.get("description"),
+                        video_type=item.get("video_type", "other"),
+                        status=item.get("status", "planning"),
+                        instructors=item.get("instructors", []),
+                        tags=item.get("tags", []),
+                        target_platform=item.get("target_platform", "youtube"),
+                        youtube_video_id=item.get("youtube_video_id"),
+                        duration_seconds=item.get("duration_seconds"),
+                        relative_path=item.get("relative_path"),
+                        extra=item.get("extra", {}),
+                    )
+                    db.session.add(video)
+                    db.session.flush()
+                    results.append({"slug": slug, "action": "created", "id": video.id})
+
+            db.session.commit()
+            return results, 200
 
     # ------------------------------------------------------------------
     # Asset state routes (nested under /videos/<id>/assets)

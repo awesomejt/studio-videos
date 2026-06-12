@@ -285,3 +285,134 @@ def test_asset_invalid_state(client, default_org):
 def test_asset_video_not_found(client, default_org):
     resp = client.get("/videos/9999/assets", headers=HEADERS)
     assert resp.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Snapshot
+# ---------------------------------------------------------------------------
+
+
+def test_snapshot_detail(client, default_org):
+    v = post_video(client, {"title": "Snap Me", "youtube_video_id": "abc"})
+    resp = client.get(f"/videos/{v['id']}/snapshot", headers=HEADERS)
+    assert resp.status_code == 200
+    snap = resp.get_json()
+    assert snap["id"] == v["id"]
+    assert snap["slug"] == "snap-me"
+    assert snap["youtube_video_id"] == "abc"
+    expected = {"id", "title", "slug", "youtube_video_id", "duration_seconds", "status"}
+    assert set(snap.keys()) == expected
+
+
+def test_snapshot_not_found(client, default_org):
+    resp = client.get("/videos/9999/snapshot", headers=HEADERS)
+    assert resp.status_code == 404
+
+
+def test_bulk_snapshots(client, default_org):
+    v1 = post_video(client, {"title": "Bulk A"})
+    v2 = post_video(client, {"title": "Bulk B"})
+    import json as _json
+    resp = client.post(
+        "/videos/snapshots",
+        data=_json.dumps({"ids": [v1["id"], v2["id"], 99999]}),
+        headers=HEADERS,
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert len(data) == 2
+    ids = {s["id"] for s in data}
+    assert ids == {v1["id"], v2["id"]}
+
+
+# ---------------------------------------------------------------------------
+# Export
+# ---------------------------------------------------------------------------
+
+
+def test_export_video(client, default_org):
+    v = post_video(client, {"title": "Export Me"})
+    client.put(
+        f"/videos/{v['id']}/assets/script",
+        data=json.dumps({"state": "in_progress"}),
+        headers=HEADERS,
+    )
+    resp = client.get(f"/videos/{v['id']}/export", headers=HEADERS)
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["id"] == v["id"]
+    assert data["title"] == "Export Me"
+    assert isinstance(data["assets"], list)
+    assert data["assets"][0]["asset_type"] == "script"
+
+
+def test_export_not_found(client, default_org):
+    resp = client.get("/videos/9999/export", headers=HEADERS)
+    assert resp.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Import
+# ---------------------------------------------------------------------------
+
+
+def test_import_creates(client, default_org):
+    import json as _json
+    resp = client.post(
+        "/videos/import",
+        data=_json.dumps([
+            {"title": "Imported A", "slug": "imported-a"},
+            {"title": "Imported B"},
+        ]),
+        headers=HEADERS,
+    )
+    assert resp.status_code == 200
+    results = resp.get_json()
+    assert len(results) == 2
+    assert results[0]["action"] == "created"
+    assert results[0]["slug"] == "imported-a"
+    assert results[1]["action"] == "created"
+
+
+def test_import_updates(client, default_org):
+    import json as _json
+    client.post(
+        "/videos/import",
+        data=_json.dumps([{"title": "Upsertable", "slug": "upsertable", "status": "planning"}]),
+        headers=HEADERS,
+    )
+    resp = client.post(
+        "/videos/import",
+        data=_json.dumps([
+            {"title": "Upsertable Updated", "slug": "upsertable", "status": "scripting"},
+        ]),
+        headers=HEADERS,
+    )
+    assert resp.status_code == 200
+    results = resp.get_json()
+    assert results[0]["action"] == "updated"
+
+    # Verify the update took effect
+    vid_id = results[0]["id"]
+    get_resp = client.get(f"/videos/{vid_id}", headers=HEADERS)
+    assert get_resp.get_json()["status"] == "scripting"
+
+
+def test_import_not_array(client, default_org):
+    import json as _json
+    resp = client.post(
+        "/videos/import",
+        data=_json.dumps({"title": "Not an array"}),
+        headers=HEADERS,
+    )
+    assert resp.status_code == 400
+
+
+def test_import_missing_title(client, default_org):
+    import json as _json
+    resp = client.post(
+        "/videos/import",
+        data=_json.dumps([{"slug": "no-title"}]),
+        headers=HEADERS,
+    )
+    assert resp.status_code == 400

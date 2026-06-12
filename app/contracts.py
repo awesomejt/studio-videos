@@ -89,10 +89,44 @@ def register_models(ns):
         },
     )
 
+    snapshot_model = ns.model(
+        "VideoSnapshot",
+        {
+            "id": fields.Integer(readonly=True),
+            "title": fields.String,
+            "slug": fields.String,
+            "youtube_video_id": fields.String,
+            "duration_seconds": fields.Integer,
+            "status": fields.String,
+        },
+    )
+
+    video_import_model = ns.model(
+        "VideoImport",
+        {
+            "title": fields.String(required=True),
+            "slug": fields.String,
+            "short_name": fields.String,
+            "description": fields.String,
+            "video_type": fields.String,
+            "status": fields.String,
+            "instructors": fields.Raw,
+            "tags": fields.Raw,
+            "target_platform": fields.String,
+            "youtube_video_id": fields.String,
+            "duration_seconds": fields.Integer,
+            "relative_path": fields.String,
+            "published_at": fields.DateTime,
+            "extra": fields.Raw,
+        },
+    )
+
     return {
         "video": video_model,
         "video_create": video_create_model,
         "video_update": video_update_model,
         "video_asset": video_asset_model,
         "asset_update": asset_update_model,
+        "snapshot": snapshot_model,
+        "video_import": video_import_model,
     }

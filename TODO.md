@@ -17,10 +17,10 @@
 - [ ] Swagger + committed openapi.json
 
 ## Phase 2 — Interop
-- [ ] Snapshot endpoints (`GET /videos/{id}/snapshot`, `POST /videos/snapshots`) — contract test fixture published for studio-playlists
-- [ ] Export (`GET /videos/{id}/export`) and idempotent bulk import (`POST /videos/import`, upsert on org+slug)
-- [ ] Todos subsystem mounted (FK: videos) + tests
-- [ ] Integration-tests container (HTTP-level, test profile)
+- [x] Snapshot endpoints (`GET /videos/{id}/snapshot`, `POST /videos/snapshots`) — contract test fixture published for studio-playlists
+- [x] Export (`GET /videos/{id}/export`) and idempotent bulk import (`POST /videos/import`, upsert on org+slug)
+- [x] Todos subsystem mounted (FK: videos) + tests
+- [x] Integration-tests container (HTTP-level, test profile)
 
 ## Phase 3 — Todoist
 - [ ] Mount studio_core todoist routes + scheduler (env-driven)
