@@ -1,8 +1,13 @@
-"""Tests for the feature-flagged video asset ↔ Todoist task mapping."""
+"""Tests for the feature-flagged video asset ↔ Todoist task mapping.
+
+T4: real engine (stubbed HTTP client) exercises engine→DB→client contract.
+"""
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
+import json
+from io import BytesIO
+from unittest.mock import MagicMock, patch
 
 from app.models import Organization, Video, VideoAsset
 from app.models import db as videos_db
@@ -187,3 +192,155 @@ def test_map_asset_subtasks_maps_applicable_assets_only():
     assert "result" in vid_entry
     # 2 applicable assets (script + audio_recording); captions is not_applicable
     assert vid_entry["result"]["created"] == 2
+
+
+# ------------------------------------------------------------------
+# T4: Real TodoistEngine integration (stubbed HTTP client)
+# ------------------------------------------------------------------
+
+
+def _model_by_table(db, table_name):
+    for mapper in db.Model.registry.mappers:
+        if mapper.persist_selectable.name == table_name:
+            return mapper.class_
+    return None
+
+
+def _make_real_engine_app():
+    from studio_core.todoist.engine import TodoistEngine
+
+    Connection = _model_by_table(videos_db, "integration_connections")
+    Mapping = _model_by_table(videos_db, "integration_mappings")
+    SyncState = _model_by_table(videos_db, "integration_sync_state")
+
+    engine = TodoistEngine(
+        videos_db,
+        Connection,
+        Mapping,
+        SyncState,
+        todo_source=MagicMock(),
+        get_env_token=lambda env: "fake-api-token" if env == "test" else "",
+    )
+
+    flask_app = Flask(f"test_real_engine_v_{id(engine)}")
+    flask_app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    flask_app.config["TESTING"] = True
+    videos_db.init_app(flask_app)
+
+    from flask_restx import Api
+    api = Api(flask_app)
+    api.add_namespace(make_asset_todoist_ns(engine))
+
+    with flask_app.app_context():
+        videos_db.create_all()
+
+    return flask_app, engine, Connection, Mapping
+
+
+def _seed_for_engine(app, Connection):
+    with app.app_context():
+        org = Organization(key="v-eng-org", display_name="V Eng Org")
+        videos_db.session.add(org)
+        videos_db.session.flush()
+
+        video = Video(
+            organization_id=org.id, title="Engine Video",
+            slug="engine-video", status="planning",
+        )
+        videos_db.session.add(video)
+        videos_db.session.flush()
+
+        for asset_type, state in (
+            ("script", "not_started"),
+            ("audio_recording", "in_progress"),
+            ("captions", "not_applicable"),
+        ):
+            videos_db.session.add(
+                VideoAsset(video_id=video.id, asset_type=asset_type, state=state)
+            )
+
+        conn = Connection(organization="v-eng-org", environment="test", is_active=True)
+        videos_db.session.add(conn)
+        videos_db.session.commit()
+
+        return video.id
+
+
+class _FakeResp:
+    def __init__(self, data): self._raw = json.dumps(data).encode()
+    def getcode(self): return 200
+    def read(self): return self._raw
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+
+
+def test_real_engine_map_video_tasks_dry_run():
+    """Real engine returns 'would_create' for unmapped video."""
+    app, _engine, Connection, Mapping = _make_real_engine_app()
+    video_id = _seed_for_engine(app, Connection)
+
+    resp = app.test_client().post(
+        "/integrations/todoist/map-video-tasks",
+        json={"project_id": "proj-v-123", "organization": "v-eng-org", "dry_run": True},
+    )
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["dry_run"] is True
+    assert body["created"] == 1
+    assert body["details"][0]["action"] == "would_create"
+    assert body["video_count"] == 1
+
+
+def test_real_engine_map_video_tasks_skips_already_mapped():
+    """Real engine skips video with existing task Mapping."""
+    app, _engine, Connection, Mapping = _make_real_engine_app()
+    video_id = _seed_for_engine(app, Connection)
+
+    with app.app_context():
+        conn = Connection.query.filter_by(organization="v-eng-org").first()
+        videos_db.session.add(Mapping(
+            organization="v-eng-org", provider="todoist", connection_id=conn.id,
+            local_entity_type="video", local_entity_id=video_id,
+            remote_entity_type="task", remote_entity_id="task-existing",
+        ))
+        videos_db.session.commit()
+
+    resp = app.test_client().post(
+        "/integrations/todoist/map-video-tasks",
+        json={"project_id": "proj-v-123", "organization": "v-eng-org", "dry_run": True},
+    )
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["skipped"] == 1
+    assert body["created"] == 0
+
+
+def test_real_engine_map_video_tasks_non_dry_run_creates_mapping():
+    """Real engine calls client and persists a Mapping row when dry_run=False."""
+    app, _engine, Connection, Mapping = _make_real_engine_app()
+    video_id = _seed_for_engine(app, Connection)
+
+    call_log = []
+
+    def _fake_urlopen(req, **kwargs):
+        call_log.append(req.full_url)
+        return _FakeResp({"id": f"remote-task-{len(call_log)}"})
+
+    with patch("studio_core.todoist.client.request.urlopen", side_effect=_fake_urlopen):
+        resp = app.test_client().post(
+            "/integrations/todoist/map-video-tasks",
+            json={"project_id": "proj-v-123", "organization": "v-eng-org", "dry_run": False},
+        )
+
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["created"] == 1
+    assert len(call_log) >= 1
+
+    with app.app_context():
+        conn = Connection.query.filter_by(organization="v-eng-org").first()
+        task_map = Mapping.query.filter_by(
+            connection_id=conn.id, local_entity_type="video", remote_entity_type="task",
+        ).first()
+        assert task_map is not None
+        assert task_map.remote_entity_id.startswith("remote-task-")
