@@ -84,7 +84,7 @@ def register_models(ns):
     asset_update_model = ns.model(
         "AssetUpdate",
         {
-            "state": fields.String(required=True),
+            "state": fields.String,
             "notes": fields.String,
         },
     )

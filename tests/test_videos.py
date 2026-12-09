@@ -282,6 +282,33 @@ def test_asset_upsert_update(client, default_org):
     assert resp.get_json()["state"] == "done"
 
 
+def test_asset_notes_only_update(client, default_org):
+    """PUT /videos/{id}/assets/{type} allows updating notes without supplying state."""
+    v = post_video(client, {"title": "Asset Notes Only"})
+    client.put(
+        f"/videos/{v['id']}/assets/script",
+        data=json.dumps({"state": "in_progress", "notes": "v1"}),
+        headers=HEADERS,
+    )
+    resp = client.put(
+        f"/videos/{v['id']}/assets/script",
+        data=json.dumps({"notes": "v2 notes"}),
+        headers=HEADERS,
+    )
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["state"] == "in_progress"
+    assert body["notes"] == "v2 notes"
+
+    # Empty body with neither state nor notes is rejected
+    bad = client.put(
+        f"/videos/{v['id']}/assets/script",
+        data=json.dumps({}),
+        headers=HEADERS,
+    )
+    assert bad.status_code == 400
+
+
 def test_asset_list_populated(client, default_org):
     v = post_video(client, {"title": "Asset List"})
     for asset_type in ("script", "titles"):

@@ -1,25 +1,1206 @@
 {
+  "swagger": "2.0",
   "basePath": "/",
+  "paths": {
+    "/audit/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AuditEvent"
+              }
+            }
+          }
+        },
+        "operationId": "list_audit_events",
+        "parameters": [
+          {
+            "in": "query",
+            "description": "Max events to return (default 100, max 500)",
+            "name": "limit",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "description": "Filter by entity ID",
+            "name": "entity_id",
+            "type": "string"
+          },
+          {
+            "in": "query",
+            "description": "Filter by entity type",
+            "name": "entity_type",
+            "type": "string"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/audit/{event_id}": {
+      "parameters": [
+        {
+          "name": "event_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/AuditEvent"
+            }
+          }
+        },
+        "operationId": "get_audit_event",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/integrations/todoist/connect": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___connect",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistConnectRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/disconnect": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___disconnect",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistConnectRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/map-projects": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Create Todoist projects for unmapped entities (e",
+        "description": "g. courses).",
+        "operationId": "post___map_projects",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistMapProjectsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/reconcile": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___reconcile",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistSyncRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/TodoistStatus"
+            }
+          }
+        },
+        "operationId": "get___status",
+        "parameters": [
+          {
+            "description": "Organization key",
+            "required": true,
+            "name": "organization",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "test or prod",
+            "required": false,
+            "name": "environment",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/integrations/todoist/sync": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post___sync",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoistSyncRequest"
+            }
+          }
+        ],
+        "tags": [
+          "integrations/todoist"
+        ]
+      }
+    },
+    "/settings/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Setting"
+              }
+            }
+          }
+        },
+        "operationId": "list_settings",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/settings/{key}": {
+      "parameters": [
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Setting"
+            }
+          }
+        },
+        "operationId": "get_setting",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Setting"
+            }
+          }
+        },
+        "operationId": "update_setting",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/SettingUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/todos/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Todo"
+              }
+            }
+          }
+        },
+        "operationId": "list_todos",
+        "parameters": [
+          {
+            "in": "query",
+            "description": "Parent entity ID (required)",
+            "name": "entity_id",
+            "type": "string"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "create_todo",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      }
+    },
+    "/todos/{todo_id}": {
+      "parameters": [
+        {
+          "name": "todo_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_todo",
+        "tags": [
+          "todos"
+        ]
+      },
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "get_todo",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Todo"
+            }
+          }
+        },
+        "operationId": "update_todo",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TodoUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "todos"
+        ]
+      }
+    },
+    "/videos/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Video"
+              }
+            }
+          }
+        },
+        "operationId": "get_video_list",
+        "parameters": [
+          {
+            "description": "Filter by status",
+            "name": "status",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "Filter by tag (exact match)",
+            "name": "tag",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "Filter by target_platform",
+            "name": "platform",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "description": "Full-text search on title",
+            "name": "q",
+            "type": "string",
+            "in": "query"
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Video"
+            }
+          }
+        },
+        "operationId": "post_video_list",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/VideoCreate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/import": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post_video_import",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/VideoImport"
+              }
+            }
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/snapshots": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "operationId": "post_video_snapshot_bulk",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{video_id}": {
+      "parameters": [
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "delete": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "204": {
+            "description": "Deleted"
+          }
+        },
+        "operationId": "delete_video_detail",
+        "tags": [
+          "videos"
+        ]
+      },
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Video"
+            }
+          }
+        },
+        "operationId": "get_video_detail",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      },
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Video"
+            }
+          }
+        },
+        "operationId": "put_video_detail",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/VideoUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{video_id}/archive": {
+      "parameters": [
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "post": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/Video"
+            }
+          }
+        },
+        "operationId": "post_video_archive",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{video_id}/assets": {
+      "parameters": [
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/VideoAsset"
+              }
+            }
+          }
+        },
+        "operationId": "get_asset_list",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{video_id}/assets/{asset_type}": {
+      "parameters": [
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        },
+        {
+          "name": "asset_type",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "put": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/VideoAsset"
+            }
+          }
+        },
+        "operationId": "put_asset_detail",
+        "parameters": [
+          {
+            "name": "payload",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/AssetUpdate"
+            }
+          },
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{video_id}/export": {
+      "parameters": [
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          }
+        },
+        "operationId": "get_video_export",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{video_id}/snapshot": {
+      "parameters": [
+        {
+          "name": "video_id",
+          "in": "path",
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "get": {
+        "responses": {
+          "404": {
+            "description": "Video not found"
+          },
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/VideoSnapshot"
+            }
+          }
+        },
+        "operationId": "get_video_snapshot_detail",
+        "parameters": [
+          {
+            "name": "X-Fields",
+            "in": "header",
+            "type": "string",
+            "format": "mask",
+            "description": "An optional fields mask"
+          }
+        ],
+        "tags": [
+          "videos"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Studio Videos API",
+    "version": "1.0",
+    "description": "studio-api API"
+  },
+  "produces": [
+    "application/json"
+  ],
   "consumes": [
     "application/json"
   ],
+  "tags": [
+    {
+      "name": "videos",
+      "description": "Video management"
+    },
+    {
+      "name": "audit",
+      "description": "Audit trail and change history"
+    },
+    {
+      "name": "todos",
+      "description": "To-do items"
+    },
+    {
+      "name": "settings",
+      "description": "Application settings"
+    },
+    {
+      "name": "integrations/todoist",
+      "description": "Todoist integration"
+    }
+  ],
   "definitions": {
-    "AssetUpdate": {
+    "VideoCreate": {
+      "required": [
+        "title"
+      ],
       "properties": {
-        "notes": {
+        "title": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "video_type": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "tags": {
+          "type": "object"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "youtube_video_id": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "extra": {
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "Video": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "organization_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string",
+          "readOnly": true
+        },
+        "description": {
+          "type": "string"
+        },
+        "video_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "tags": {
+          "type": "object"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "youtube_video_id": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extra": {
+          "type": "object"
+        },
+        "assets": {
+          "type": "array",
+          "readOnly": true,
+          "items": {
+            "$ref": "#/definitions/VideoAsset"
+          }
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "VideoAsset": {
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "video_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "asset_type": {
           "type": "string"
         },
         "state": {
           "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
         }
       },
+      "type": "object"
+    },
+    "VideoUpdate": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "video_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "tags": {
+          "type": "object"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "youtube_video_id": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extra": {
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "VideoSnapshot": {
+      "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "youtube_video_id": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "VideoImport": {
       "required": [
-        "state"
+        "title"
       ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "short_name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "video_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "instructors": {
+          "type": "object"
+        },
+        "tags": {
+          "type": "object"
+        },
+        "target_platform": {
+          "type": "string"
+        },
+        "youtube_video_id": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "integer"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "extra": {
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "AssetUpdate": {
+      "properties": {
+        "state": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "AuditEvent": {
       "properties": {
+        "id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "organization": {
+          "type": "string"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
         "action": {
           "type": "string"
         },
@@ -30,1408 +1211,224 @@
           "type": "object"
         },
         "created_at": {
+          "type": "string",
           "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "TodoCreate": {
+      "required": [
+        "entity_id",
+        "title"
+      ],
+      "properties": {
         "entity_id": {
-          "type": "string"
+          "type": "integer",
+          "description": "Parent entity ID"
         },
-        "entity_type": {
+        "title": {
           "type": "string"
-        },
+        }
+      },
+      "type": "object"
+    },
+    "Todo": {
+      "required": [
+        "title"
+      ],
+      "properties": {
         "id": {
-          "readOnly": true,
-          "type": "integer"
+          "type": "integer",
+          "readOnly": true
         },
-        "organization": {
+        "video_id": {
+          "type": "integer",
+          "readOnly": true
+        },
+        "title": {
           "type": "string"
+        },
+        "is_completed": {
+          "type": "boolean",
+          "default": false
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "readOnly": true
+        }
+      },
+      "type": "object"
+    },
+    "TodoUpdate": {
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "is_completed": {
+          "type": "boolean"
         }
       },
       "type": "object"
     },
     "Setting": {
       "properties": {
+        "key": {
+          "type": "string",
+          "readOnly": true
+        },
+        "value": {
+          "type": "object",
+          "description": "JSON value"
+        },
         "description": {
           "type": "string"
         },
-        "key": {
-          "readOnly": true,
-          "type": "string"
-        },
         "updated_at": {
+          "type": "string",
           "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "value": {
-          "description": "JSON value",
-          "type": "object"
+          "readOnly": true
         }
       },
       "type": "object"
     },
     "SettingUpdate": {
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "value": {
-          "description": "New JSON value",
-          "type": "object"
-        }
-      },
       "required": [
         "value"
       ],
-      "type": "object"
-    },
-    "Todo": {
       "properties": {
-        "created_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
+        "value": {
+          "type": "object",
+          "description": "New JSON value"
         },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "is_completed": {
-          "default": false,
-          "type": "boolean"
-        },
-        "title": {
-          "type": "string"
-        },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "video_id": {
-          "readOnly": true,
-          "type": "integer"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "TodoCreate": {
-      "properties": {
-        "entity_id": {
-          "description": "Parent entity ID",
-          "type": "integer"
-        },
-        "title": {
+        "description": {
           "type": "string"
         }
       },
-      "required": [
-        "entity_id",
-        "title"
-      ],
       "type": "object"
     },
-    "TodoUpdate": {
+    "TodoistStatus": {
       "properties": {
-        "is_completed": {
+        "provider": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "connected": {
           "type": "boolean"
         },
-        "title": {
+        "has_token": {
+          "type": "boolean"
+        },
+        "reachable": {
+          "type": "boolean"
+        },
+        "project_count": {
+          "type": "integer"
+        },
+        "error": {
           "type": "string"
         }
       },
       "type": "object"
     },
     "TodoistConnectRequest": {
+      "required": [
+        "organization"
+      ],
       "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "example": "test",
+          "enum": [
+            "test",
+            "prod"
+          ]
+        },
         "account_label": {
           "type": "string"
         },
         "api_token": {
           "type": "string"
-        },
-        "environment": {
-          "enum": [
-            "test",
-            "prod"
-          ],
-          "example": "test",
-          "type": "string"
-        },
-        "organization": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "organization"
-      ],
-      "type": "object"
-    },
-    "TodoistMapProjectsRequest": {
-      "properties": {
-        "dry_run": {
-          "default": true,
-          "type": "boolean"
-        },
-        "entities": {
-          "description": "List of {entity_type, entity_id, name} dicts to map to Todoist projects",
-          "items": {
-            "type": "object"
-          },
-          "type": "array"
-        },
-        "environment": {
-          "enum": [
-            "test",
-            "prod"
-          ],
-          "example": "test",
-          "type": "string"
-        },
-        "organization": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "entities",
-        "organization"
-      ],
-      "type": "object"
-    },
-    "TodoistStatus": {
-      "properties": {
-        "connected": {
-          "type": "boolean"
-        },
-        "environment": {
-          "type": "string"
-        },
-        "error": {
-          "type": "string"
-        },
-        "has_token": {
-          "type": "boolean"
-        },
-        "organization": {
-          "type": "string"
-        },
-        "project_count": {
-          "type": "integer"
-        },
-        "provider": {
-          "type": "string"
-        },
-        "reachable": {
-          "type": "boolean"
         }
       },
       "type": "object"
     },
     "TodoistSyncRequest": {
-      "properties": {
-        "dry_run": {
-          "default": true,
-          "type": "boolean"
-        },
-        "environment": {
-          "enum": [
-            "test",
-            "prod"
-          ],
-          "example": "test",
-          "type": "string"
-        },
-        "organization": {
-          "type": "string"
-        }
-      },
       "required": [
         "organization"
       ],
+      "properties": {
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "example": "test",
+          "enum": [
+            "test",
+            "prod"
+          ]
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": true
+        }
+      },
       "type": "object"
     },
-    "Video": {
+    "TodoistMapProjectsRequest": {
+      "required": [
+        "entities",
+        "organization"
+      ],
       "properties": {
-        "assets": {
+        "organization": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string",
+          "example": "test",
+          "enum": [
+            "test",
+            "prod"
+          ]
+        },
+        "dry_run": {
+          "type": "boolean",
+          "default": true
+        },
+        "entities": {
+          "type": "array",
+          "description": "List of {entity_type, entity_id, name} dicts to map to Todoist projects",
           "items": {
-            "$ref": "#/definitions/VideoAsset"
-          },
-          "readOnly": true,
-          "type": "array"
-        },
-        "created_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "duration_seconds": {
-          "type": "integer"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "organization_id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "published_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "short_name": {
-          "type": "string"
-        },
-        "slug": {
-          "readOnly": true,
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "tags": {
-          "type": "object"
-        },
-        "target_platform": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "video_type": {
-          "type": "string"
-        },
-        "youtube_video_id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "VideoAsset": {
-      "properties": {
-        "asset_type": {
-          "type": "string"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "notes": {
-          "type": "string"
-        },
-        "state": {
-          "type": "string"
-        },
-        "updated_at": {
-          "format": "date-time",
-          "readOnly": true,
-          "type": "string"
-        },
-        "video_id": {
-          "readOnly": true,
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "VideoCreate": {
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "duration_seconds": {
-          "type": "integer"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "short_name": {
-          "type": "string"
-        },
-        "tags": {
-          "type": "object"
-        },
-        "target_platform": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "video_type": {
-          "type": "string"
-        },
-        "youtube_video_id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "VideoImport": {
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "duration_seconds": {
-          "type": "integer"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "published_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "short_name": {
-          "type": "string"
-        },
-        "slug": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "tags": {
-          "type": "object"
-        },
-        "target_platform": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "video_type": {
-          "type": "string"
-        },
-        "youtube_video_id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "title"
-      ],
-      "type": "object"
-    },
-    "VideoSnapshot": {
-      "properties": {
-        "duration_seconds": {
-          "type": "integer"
-        },
-        "id": {
-          "readOnly": true,
-          "type": "integer"
-        },
-        "slug": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "youtube_video_id": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "VideoUpdate": {
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "duration_seconds": {
-          "type": "integer"
-        },
-        "extra": {
-          "type": "object"
-        },
-        "instructors": {
-          "type": "object"
-        },
-        "published_at": {
-          "format": "date-time",
-          "type": "string"
-        },
-        "relative_path": {
-          "type": "string"
-        },
-        "short_name": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "tags": {
-          "type": "object"
-        },
-        "target_platform": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "video_type": {
-          "type": "string"
-        },
-        "youtube_video_id": {
-          "type": "string"
+            "type": "object"
+          }
         }
       },
       "type": "object"
     }
   },
-  "info": {
-    "description": "studio-videos API",
-    "title": "Studio Videos API",
-    "version": "1.0"
-  },
-  "paths": {
-    "/audit/": {
-      "get": {
-        "operationId": "list_audit_events",
-        "parameters": [
-          {
-            "description": "Max events to return (default 100, max 500)",
-            "in": "query",
-            "name": "limit",
-            "type": "string"
-          },
-          {
-            "description": "Filter by entity ID",
-            "in": "query",
-            "name": "entity_id",
-            "type": "string"
-          },
-          {
-            "description": "Filter by entity type",
-            "in": "query",
-            "name": "entity_type",
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/AuditEvent"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "audit"
-        ]
-      }
-    },
-    "/audit/{event_id}": {
-      "get": {
-        "operationId": "get_audit_event",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/AuditEvent"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "audit"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "event_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    },
-    "/integrations/todoist/connect": {
-      "post": {
-        "operationId": "post___connect",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistConnectRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/disconnect": {
-      "post": {
-        "operationId": "post___disconnect",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistConnectRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/map-projects": {
-      "post": {
-        "description": "g. courses).",
-        "operationId": "post___map_projects",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistMapProjectsRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "summary": "Create Todoist projects for unmapped entities (e",
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/reconcile": {
-      "post": {
-        "operationId": "post___reconcile",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistSyncRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/status": {
-      "get": {
-        "operationId": "get___status",
-        "parameters": [
-          {
-            "description": "Organization key",
-            "in": "query",
-            "name": "organization",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "description": "test or prod",
-            "in": "query",
-            "name": "environment",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/TodoistStatus"
-            }
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/integrations/todoist/sync": {
-      "post": {
-        "operationId": "post___sync",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoistSyncRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "integrations/todoist"
-        ]
-      }
-    },
-    "/settings/": {
-      "get": {
-        "operationId": "list_settings",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Setting"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "settings"
-        ]
-      }
-    },
-    "/settings/{key}": {
-      "get": {
-        "operationId": "get_setting",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Setting"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "settings"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "key",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "put": {
-        "operationId": "update_setting",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/SettingUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Setting"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "settings"
-        ]
-      }
-    },
-    "/todos/": {
-      "get": {
-        "operationId": "list_todos",
-        "parameters": [
-          {
-            "description": "Parent entity ID (required)",
-            "in": "query",
-            "name": "entity_id",
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Todo"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      },
-      "post": {
-        "operationId": "create_todo",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoCreate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      }
-    },
-    "/todos/{todo_id}": {
-      "delete": {
-        "operationId": "delete_todo",
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      },
-      "get": {
-        "operationId": "get_todo",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "todo_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "put": {
-        "operationId": "update_todo",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/TodoUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Todo"
-            }
-          },
-          "404": {
-            "description": "Not found"
-          }
-        },
-        "tags": [
-          "todos"
-        ]
-      }
-    },
-    "/videos/": {
-      "get": {
-        "operationId": "get_video_list",
-        "parameters": [
-          {
-            "description": "Filter by status",
-            "in": "query",
-            "name": "status",
-            "type": "string"
-          },
-          {
-            "description": "Filter by tag (exact match)",
-            "in": "query",
-            "name": "tag",
-            "type": "string"
-          },
-          {
-            "description": "Filter by target_platform",
-            "in": "query",
-            "name": "platform",
-            "type": "string"
-          },
-          {
-            "description": "Full-text search on title",
-            "in": "query",
-            "name": "q",
-            "type": "string"
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/Video"
-              },
-              "type": "array"
-            }
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      },
-      "post": {
-        "operationId": "post_video_list",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/VideoCreate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Video"
-            }
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      }
-    },
-    "/videos/import": {
-      "post": {
-        "operationId": "post_video_import",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/VideoImport"
-              },
-              "type": "array"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      }
-    },
-    "/videos/snapshots": {
-      "post": {
-        "operationId": "post_video_snapshot_bulk",
-        "responses": {
-          "200": {
-            "description": "Success"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      }
-    },
-    "/videos/{video_id}": {
-      "delete": {
-        "operationId": "delete_video_detail",
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      },
-      "get": {
-        "operationId": "get_video_detail",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Video"
-            }
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "video_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "put": {
-        "operationId": "put_video_detail",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/VideoUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Video"
-            }
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      }
-    },
-    "/videos/{video_id}/archive": {
-      "parameters": [
-        {
-          "in": "path",
-          "name": "video_id",
-          "required": true,
-          "type": "integer"
-        }
-      ],
-      "post": {
-        "operationId": "post_video_archive",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/Video"
-            }
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      }
-    },
-    "/videos/{video_id}/assets": {
-      "get": {
-        "operationId": "get_asset_list",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/VideoAsset"
-              },
-              "type": "array"
-            }
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "video_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    },
-    "/videos/{video_id}/assets/{asset_type}": {
-      "parameters": [
-        {
-          "in": "path",
-          "name": "video_id",
-          "required": true,
-          "type": "integer"
-        },
-        {
-          "in": "path",
-          "name": "asset_type",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "put": {
-        "operationId": "put_asset_detail",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "payload",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/AssetUpdate"
-            }
-          },
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/VideoAsset"
-            }
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      }
-    },
-    "/videos/{video_id}/export": {
-      "get": {
-        "operationId": "get_video_export",
-        "responses": {
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "video_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    },
-    "/videos/{video_id}/snapshot": {
-      "get": {
-        "operationId": "get_video_snapshot_detail",
-        "parameters": [
-          {
-            "description": "An optional fields mask",
-            "format": "mask",
-            "in": "header",
-            "name": "X-Fields",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "$ref": "#/definitions/VideoSnapshot"
-            }
-          },
-          "404": {
-            "description": "Video not found"
-          }
-        },
-        "tags": [
-          "videos"
-        ]
-      },
-      "parameters": [
-        {
-          "in": "path",
-          "name": "video_id",
-          "required": true,
-          "type": "integer"
-        }
-      ]
-    }
-  },
-  "produces": [
-    "application/json"
-  ],
   "responses": {
-    "MaskError": {
-      "description": "When any error occurs on mask"
-    },
     "ParseError": {
       "description": "When a mask can't be parsed"
+    },
+    "MaskError": {
+      "description": "When any error occurs on mask"
     }
-  },
-  "swagger": "2.0",
-  "tags": [
-    {
-      "description": "Video management",
-      "name": "videos"
-    },
-    {
-      "description": "Audit trail and change history",
-      "name": "audit"
-    },
-    {
-      "description": "To-do items",
-      "name": "todos"
-    },
-    {
-      "description": "Application settings",
-      "name": "settings"
-    },
-    {
-      "description": "Todoist integration",
-      "name": "integrations/todoist"
-    }
-  ]
+  }
 }

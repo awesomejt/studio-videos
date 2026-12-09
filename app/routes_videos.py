@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import re
-
 from flask import request
 from flask_restx import Namespace, Resource
 from studio_core.enums import AssetState, AssetType
-from studio_core.orgs import request_organization
+from studio_core.orgs import request_organization, slugify, unique_slug
 
 from .contracts import register_models
 from .models import Organization, Video, VideoAsset, db
@@ -23,25 +21,13 @@ _VIDEO_TYPES = ("presentation", "screen", "talking_head", "short", "other")
 
 
 def _slugify(text: str) -> str:
-    slug = text.lower().strip()
-    slug = re.sub(r"[^\w\s-]", "", slug)
-    slug = re.sub(r"[\s_]+", "-", slug)
-    slug = re.sub(r"-{2,}", "-", slug)
-    return slug.strip("-")
+    return slugify(text)
 
 
 def _unique_slug(title: str, org_id: int, exclude_id: int | None = None) -> str:
-    base = _slugify(title)
-    candidate = base
-    counter = 1
-    while True:
-        q = Video.query.filter_by(organization_id=org_id, slug=candidate)
-        if exclude_id:
-            q = q.filter(Video.id != exclude_id)
-        if not q.first():
-            return candidate
-        candidate = f"{base}-{counter}"
-        counter += 1
+    return unique_slug(
+        Video, title, scope_filters={"organization_id": org_id}, exclude_id=exclude_id
+    )
 
 
 def _get_org_or_abort(ns: Namespace, org_key: str):
@@ -428,20 +414,26 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
                 ns.abort(400, f"Invalid asset_type '{asset_type}'")
 
             data = request.get_json() or {}
-            state = (data.get("state") or "").strip()
-            if state not in _ASSET_STATES:
+            raw_state = data.get("state")
+            state = raw_state.strip() if isinstance(raw_state, str) else ""
+            if "state" in data and state not in _ASSET_STATES:
                 ns.abort(400, f"Invalid state '{state}'")
+            if "state" not in data and "notes" not in data:
+                ns.abort(400, "Must provide 'state' and/or 'notes'")
 
             asset = VideoAsset.query.filter_by(
                 video_id=video_id, asset_type=asset_type
             ).first()
             before_state = asset.state if asset else None
+            resolved_state = state if "state" in data else (asset.state if asset else "not_started")
 
             if not asset:
-                asset = VideoAsset(video_id=video_id, asset_type=asset_type, state=state)
+                asset = VideoAsset(
+                    video_id=video_id, asset_type=asset_type, state=resolved_state
+                )
                 db.session.add(asset)
-            else:
-                asset.state = state
+            elif "state" in data:
+                asset.state = resolved_state
             if "notes" in data:
                 asset.notes = data["notes"]
 
@@ -451,7 +443,7 @@ def make_namespace(record, *, path: str = "/videos") -> Namespace:
                 entity_id=f"{video_id}/{asset_type}",
                 action="updated",
                 before={"state": before_state},
-                after={"state": state},
+                after={"state": resolved_state},
             )
             db.session.commit()
             return asset
