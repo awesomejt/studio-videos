@@ -6,7 +6,6 @@ T4: real engine (stubbed HTTP client) exercises engine→DB→client contract.
 from __future__ import annotations
 
 import json
-from io import BytesIO
 from unittest.mock import MagicMock, patch
 
 from app.models import Organization, Video, VideoAsset
@@ -277,7 +276,7 @@ class _FakeResp:
 def test_real_engine_map_video_tasks_dry_run():
     """Real engine returns 'would_create' for unmapped video."""
     app, _engine, Connection, Mapping = _make_real_engine_app()
-    video_id = _seed_for_engine(app, Connection)
+    _seed_for_engine(app, Connection)
 
     resp = app.test_client().post(
         "/integrations/todoist/map-video-tasks",
@@ -318,7 +317,7 @@ def test_real_engine_map_video_tasks_skips_already_mapped():
 def test_real_engine_map_video_tasks_non_dry_run_creates_mapping():
     """Real engine calls client and persists a Mapping row when dry_run=False."""
     app, _engine, Connection, Mapping = _make_real_engine_app()
-    video_id = _seed_for_engine(app, Connection)
+    _seed_for_engine(app, Connection)
 
     call_log = []
 

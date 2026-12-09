@@ -4,7 +4,7 @@
 # The layout mirrors the host repo structure so local path pins work identically
 # inside the container as on the host.
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /workspace
