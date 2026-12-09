@@ -43,10 +43,10 @@
 - [x] Implement documented `tag` filter on GET /videos/
 - [x] migration 0003: unique constraint on integration_mappings (2026-06-12)
 - [ ] Allow notes-only updates on PUT /videos/{id}/assets/{type} (state currently required)
-- [ ] Run integration-tests profile (PG-backed) in CI — would have caught the migration bugs
+- [x] Run integration-tests profile (PG-backed) in CI — added postgres-integration job in .github/workflows/ci.yaml
 
 ## Review follow-ups (2026-07-12, see ../REPORT.md)
-- [ ] Lint: F401 (BytesIO) + F841 ×2 (video_id) in tests/test_todoist_assets.py — `ruff check` currently fails; all auto-fixable
+- [x] Lint: F401 (BytesIO) + F841 ×2 (video_id) in tests/test_todoist_assets.py
 - [ ] Pagination on GET /videos/ (limit/offset + X-Total-Count) — web list pages will need it
 - [ ] Adopt shared unique_slug helper from studio-core once it exists (Q2; drop local _slugify/_unique_slug)
 - [ ] YouTube Data API metadata pull (promoted from stretch — see REPORT.md §3.1): auto-fill duration_seconds/published_at/visibility from youtube_video_id; public metadata needs API key only
